@@ -1,0 +1,18 @@
+# Local Claude Code configuration
+.claude/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Node (none used here, but in case)
+node_modules/
+.env
+.env.local
+
+# Logs
+*.log

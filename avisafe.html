@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Case study: AviSafe - Real-Time Object Detection. Fine-tuned YOLOv8 for bird detection with sub-200ms edge inference. Won IIT Guwahati Avinya Hackathon (₹1L, 200+ teams)." />
+  <title>AviSafe - Sanjay N</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <a href="./" class="nav-logo"><span class="dim">/</span>Sanjay N.</a>
+    <ul class="nav-links">
+      <li><a href="index.html#works" class="active">Works</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="https://linkedin.com/in/sanjay-n-772507291" target="_blank" rel="noopener" class="nav-icon" aria-label="LinkedIn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z"/></svg>
+      </a>
+      <a href="https://github.com/Sanjay-N23" target="_blank" rel="noopener" class="nav-icon" aria-label="GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 00-3.8 23.38c.6.12.83-.26.83-.58v-2c-3.34.72-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.72.08-.72 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.3 3.5 1 .1-.78.4-1.3.75-1.6-2.66-.3-5.47-1.33-5.47-5.92 0-1.3.47-2.38 1.24-3.22-.13-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.3-1.55 3.3-1.23 3.3-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 011.23 3.22c0 4.6-2.81 5.61-5.48 5.91.42.36.8 1.09.8 2.2v3.27c0 .32.21.7.83.58A12 12 0 0012 .3"/></svg>
+      </a>
+      <a href="mailto:sanjayn0369@gmail.com" class="nav-icon" aria-label="Email">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </a>
+      <button class="theme-toggle" aria-label="Toggle theme">
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <a href="resume.html" class="nav-resume">Resume</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html#works">Works</a>
+    <a href="about.html">About</a>
+    <a href="resume.html">Resume</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+
+  <section class="case-back">
+    <div class="container">
+      <a href="index.html#works" class="btn-link">← Back to Works</a>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="container">
+      <div class="case-hero">
+        <div class="section-label">▸ Case Study · 2025</div>
+        <h1>AviSafe - Real-Time Object Detection</h1>
+        <p>A fine-tuned YOLOv8 bird detection system optimised for safety-critical edge deployment - sub-200ms inference on resource-constrained hardware, evaluated rigorously on precision, recall, and mAP.</p>
+      </div>
+
+      <div class="case-meta">
+        <div>
+          <span class="label">Role</span>
+          <span class="value">ML Engineer · Sole Builder</span>
+        </div>
+        <div>
+          <span class="label">Industry</span>
+          <span class="value">Edge AI · Aviation Safety</span>
+        </div>
+        <div>
+          <span class="label">Year &amp; Recognition</span>
+          <span class="value">2025 · 🏆 1st · ₹1,00,000 · 200+ teams</span>
+        </div>
+      </div>
+
+      <div class="case-mockup thumb-avisafe">
+        <svg class="thumb-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="avLines2" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M 0 0 L 6 6" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="320" height="180" fill="url(#avLines2)"/>
+          <g stroke="rgba(255,255,255,0.22)" stroke-width="1" fill="none">
+            <circle cx="160" cy="90" r="78"/>
+            <line x1="160" y1="12" x2="160" y2="32"/>
+            <line x1="160" y1="148" x2="160" y2="168"/>
+            <line x1="82" y1="90" x2="102" y2="90"/>
+            <line x1="218" y1="90" x2="238" y2="90"/>
+          </g>
+          <g stroke="#fff" stroke-width="2.2" fill="none" stroke-dasharray="6 4">
+            <rect x="116" y="58" width="96" height="64" rx="2"/>
+          </g>
+          <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M 116 66 L 116 58 L 124 58"/>
+            <path d="M 204 58 L 212 58 L 212 66"/>
+            <path d="M 116 114 L 116 122 L 124 122"/>
+            <path d="M 204 122 L 212 122 L 212 114"/>
+          </g>
+          <path d="M 130 100 Q 145 74 162 86 Q 175 76 188 90 Q 178 106 165 100 Q 152 108 130 100 Z" fill="#fff"/>
+          <ellipse cx="172" cy="88" rx="1.6" ry="1.6" fill="#ec4899"/>
+          <g transform="translate(116 44)">
+            <rect width="96" height="14" rx="2" fill="#fff"/>
+            <text x="6" y="10" font-family="JetBrains Mono, monospace" font-size="9" fill="#ec4899" font-weight="700">BIRD · 0.94</text>
+          </g>
+          <g transform="translate(228 150)">
+            <rect width="72" height="22" rx="11" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+            <text x="36" y="15" font-family="JetBrains Mono, monospace" font-size="10" fill="#fff" font-weight="600" text-anchor="middle">⚡ &lt;200ms</text>
+          </g>
+        </svg>
+        <span class="work-thumb-pill">🎯 YOLOv8 · EDGE</span>
+      </div>
+
+      <div class="case-body reveal">
+        <h2>Overview</h2>
+        <p>Bird strikes are a costly and dangerous problem for aviation - from small airfields all the way up to military runways. AviSafe is an edge-deployable computer vision system that detects birds in real time so operators can take action before a strike happens. The model has to be fast enough to be useful (sub-200ms end-to-end), accurate enough to be trusted (high recall, low false-positive rate), and small enough to run on the kind of hardware you can actually mount at a runway.</p>
+        <p>I built it by fine-tuning <strong>YOLOv8</strong> on a curated bird dataset, then iterating heavily on confidence thresholds, NMS settings, and input resolution to find the right point on the speed/accuracy curve for edge deployment.</p>
+
+        <h2>What I built</h2>
+        <ul>
+          <li>YOLOv8 fine-tuning pipeline with custom data augmentation - motion blur, partial occlusion, and varying lighting to mirror real outdoor conditions.</li>
+          <li>Confidence threshold sweep and NMS tuning to balance precision against recall for a safety-critical use case (false negatives are far worse than false positives).</li>
+          <li>Inference optimisation for edge: input downsampling, batch=1 streaming, and FP16 where supported - landing under 200ms end-to-end.</li>
+          <li>Rigorous evaluation harness reporting precision, recall, and mAP across multiple held-out test sets, including a stress-test set with cluttered backgrounds.</li>
+          <li>OpenCV-based capture / visualisation loop for live demo, with bounding-box overlay and per-detection confidence display.</li>
+        </ul>
+
+        <h2>Tech stack</h2>
+        <div class="case-tags">
+          <span class="tag">Python</span>
+          <span class="tag">YOLOv8</span>
+          <span class="tag">Ultralytics</span>
+          <span class="tag">PyTorch</span>
+          <span class="tag">OpenCV</span>
+          <span class="tag">Edge AI</span>
+          <span class="tag">Precision / Recall / mAP</span>
+          <span class="tag">NMS Tuning</span>
+        </div>
+
+        <h2>Outcome</h2>
+        <p>Won 1st place at <strong>IIT Guwahati Avinya Hackathon</strong> - a national-level competition with <strong>200+ teams</strong> - taking <strong>INR 1,00,000</strong>. The judges valued the latency discipline: most submissions chased mAP at the expense of speed, but AviSafe defended the sub-200ms budget end-to-end, which is what actually matters at a runway.</p>
+        <p>The project shaped how I think about deploying computer vision in the real world. Accuracy on a benchmark is one thing; accuracy under motion blur, in mixed lighting, on the kind of hardware that fits in a weatherproof box, in time for someone to act on it - that's a different problem, and the second one is where most of the engineering lives.</p>
+      </div>
+
+      <h2 style="margin-top:72px;margin-bottom:24px" class="reveal">Related work</h2>
+      <div class="related-grid reveal">
+        <a href="chargewise.html" class="work-card">
+          <div class="work-thumb thumb-chargewise">
+            <svg class="thumb-art" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <g stroke="rgba(255,255,255,0.25)" stroke-width="1.4" fill="none">
+                <path d="M -10 60 Q 80 40 160 80 T 330 70"/>
+                <path d="M -10 110 Q 70 130 150 110 T 330 130"/>
+                <path d="M -10 160 Q 90 145 180 165 T 330 155"/>
+              </g>
+              <g transform="translate(70 88)">
+                <path d="M 0 0 C -14 -8 -14 -28 0 -36 C 14 -28 14 -8 0 0 Z" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
+                <path d="M -3 -22 L -1 -18 L 3 -22 L 0 -18 L 4 -14 L -1 -14 L -3 -10 L -1 -16 L -5 -18 Z" fill="#fff"/>
+              </g>
+              <g transform="translate(168 70)">
+                <path d="M 0 0 C -16 -9 -16 -32 0 -42 C 16 -32 16 -9 0 0 Z" fill="#fde68a" stroke="#fff" stroke-width="1.5"/>
+                <path d="M -3 -26 L -1 -22 L 3 -26 L 0 -22 L 4 -18 L -1 -18 L -3 -14 L -1 -20 L -5 -22 Z" fill="#b45309"/>
+              </g>
+              <g transform="translate(252 130)">
+                <path d="M 0 0 C -14 -8 -14 -28 0 -36 C 14 -28 14 -8 0 0 Z" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                <path d="M -3 -22 L -1 -18 L 3 -22 L 0 -18 L 4 -14 L -1 -14 L -3 -10 L -1 -16 L -5 -18 Z" fill="#fff"/>
+              </g>
+            </svg>
+            <span class="work-thumb-mono">IoT · Full-Stack</span>
+          </div>
+          <div class="work-meta"><span>2025</span><span class="prize">🏆 ₹1.5L</span></div>
+          <h3 class="work-title">ChargeWise - EV Reliability Platform</h3>
+          <p class="work-desc">React + Firebase + IoT trust-scoring.</p>
+        </a>
+        <a href="authrex.html" class="work-card">
+          <div class="work-thumb thumb-authrex">
+            <svg class="thumb-art" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="auGav" cx="50%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="200" fill="url(#auGav)"/>
+              <g stroke="rgba(255,255,255,0.32)" stroke-width="1.2" fill="none">
+                <path d="M 60 100 Q 100 70 140 80"/>
+                <path d="M 60 100 Q 100 130 140 120"/>
+                <path d="M 140 80 Q 180 80 220 70"/>
+                <path d="M 140 80 Q 180 100 220 110"/>
+                <path d="M 140 120 Q 180 130 220 110"/>
+                <path d="M 140 120 Q 180 150 220 150"/>
+                <path d="M 220 70 Q 240 90 260 100"/>
+                <path d="M 220 110 Q 240 105 260 100"/>
+                <path d="M 220 150 Q 240 130 260 100"/>
+              </g>
+              <g fill="rgba(255,255,255,0.95)">
+                <circle cx="60"  cy="100" r="9"/>
+                <circle cx="140" cy="80"  r="7"/>
+                <circle cx="140" cy="120" r="7"/>
+                <circle cx="220" cy="70"  r="7"/>
+                <circle cx="220" cy="110" r="7"/>
+                <circle cx="220" cy="150" r="7"/>
+                <circle cx="260" cy="100" r="11" fill="rgba(255,255,255,1)"/>
+              </g>
+              <g transform="translate(260 100)" fill="#667eea">
+                <rect x="-4" y="-1" width="8" height="2" rx="0.5"/>
+                <rect x="-1" y="-4" width="2" height="8" rx="0.5"/>
+              </g>
+            </svg>
+            <span class="work-thumb-mono">Healthcare AI · LangGraph</span>
+          </div>
+          <div class="work-meta"><span>2026</span><span class="prize">🏆 ₹2.8L</span></div>
+          <h3 class="work-title">Authrex - Oncology Prior-Auth Copilot</h3>
+          <p class="work-desc">7-agent LangGraph DAG on AWS Bedrock.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-wrap">
+    <section class="cta">
+      <div class="cta-quote">
+        <p>Performance is a feature.</p>
+        <span class="quote-author">- Jeff Atwood</span>
+      </div>
+      <h2>Building edge CV or safety-critical AI?</h2>
+      <p>Happy to share notes on the latency / accuracy tradeoffs and the eval harness.</p>
+      <div class="cta-links">
+        <a href="mailto:sanjayn0369@gmail.com">Email</a>
+        <a href="https://linkedin.com/in/sanjay-n-772507291" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/Sanjay-N23" target="_blank" rel="noopener">GitHub</a>
+        <a href="resume.html">Resume</a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>© <span class="year">2026</span> - Sanjay N · Chennai, India</p>
+      <p class="footer-made">You scrolled this far. Honestly, you've earned a chai. ☕</p>
+      <span class="footer-links">
+        <a href="https://linkedin.com/in/sanjay-n-772507291" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/Sanjay-N23" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </div>
+  </footer>
+
+  <a href="index.html#works" class="back-float" id="backFloat" aria-label="Back to Works">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    <span>Back</span>
+  </a>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="19" x2="12" y2="5"/>
+      <polyline points="5 12 12 5 19 12"/>
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
