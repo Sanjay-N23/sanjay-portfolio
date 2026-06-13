@@ -27,13 +27,76 @@ function applyTheme(theme) {
   }
 })();
 
+/* View-Transition reveal on theme toggle.
+   Ported from the Skiper26 concept (Transition View API) and adapted to this
+   site's vanilla `data-theme` toggle: a circle expands from the toggle button
+   to reveal the incoming theme. Falls back to an instant switch when the
+   View Transitions API is unavailable or the user prefers reduced motion. */
+const prefersReducedMotion = !!(window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+const THEME_TRANSITION_STYLE_ID = 'theme-transition-styles';
+
+function injectThemeTransitionCSS(originEl) {
+  // Origin = center of the clicked toggle; radius = reach to farthest corner
+  let cx = window.innerWidth / 2;
+  let cy = window.innerHeight / 2;
+  if (originEl && typeof originEl.getBoundingClientRect === 'function') {
+    const r = originEl.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height / 2;
+  }
+  const radius = Math.hypot(
+    Math.max(cx, window.innerWidth - cx),
+    Math.max(cy, window.innerHeight - cy)
+  );
+
+  const css = `
+    ::view-transition-group(root) {
+      animation-duration: 0.6s;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    ::view-transition-new(root) {
+      animation-name: sn-theme-reveal;
+    }
+    ::view-transition-old(root) {
+      animation: none;
+      z-index: -1;
+    }
+    @keyframes sn-theme-reveal {
+      from { clip-path: circle(0px at ${cx}px ${cy}px); }
+      to   { clip-path: circle(${radius}px at ${cx}px ${cy}px); }
+    }
+  `;
+
+  let styleEl = document.getElementById(THEME_TRANSITION_STYLE_ID);
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = THEME_TRANSITION_STYLE_ID;
+    document.head.appendChild(styleEl);
+  }
+  styleEl.textContent = css;
+}
+
 document.addEventListener('click', e => {
   const btn = e.target.closest('.theme-toggle');
   if (!btn) return;
   const isDark = root.getAttribute('data-theme') === 'dark';
   const next = isDark ? 'light' : 'dark';
-  applyTheme(next);
-  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+
+  const applyAndStore = () => {
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  };
+
+  // No View Transitions support, or reduced motion → instant switch
+  if (typeof document.startViewTransition !== 'function' || prefersReducedMotion) {
+    applyAndStore();
+    return;
+  }
+
+  injectThemeTransitionCSS(btn);
+  document.startViewTransition(applyAndStore);
 });
 
 /* ══════════════════════════ NAV SCROLL ══════════════════════════ */
@@ -66,8 +129,8 @@ window.addEventListener('scroll', () => {
     }
   });
 
-  // Back-to-top button (home page): show after 600px
-  if (btt) btt.classList.toggle('visible', y > 600);
+  // Back-to-top button (doubles as scroll-progress ring): show after 300px
+  if (btt) btt.classList.toggle('visible', y > 300);
 
   // Hero scroll hint: hide once user starts scrolling
   if (heroHint) heroHint.classList.toggle('hidden', y > 100);
@@ -152,112 +215,150 @@ if (statsContainer && 'IntersectionObserver' in window) {
 
 /* Photo is static - drop photo.jpg into P:\Portfolio\ to display. No JS needed. */
 
-/* ══════════════════════════ WORKS · 3-STATE DECK ══════════════════════════
-   State 1: Deck (stacked cards). Click deck → State 2.
-   State 2: Popup (3×2 mini grid). Click a mini → State 3; click outside → State 1.
-   State 3: Detail (one full card centered). Click outside → State 1; click card → navigate.
-   Escape key → State 1 from any state.
+/* ══════════════════════════ WORKS · SWIPER CARD STACK ══════════════════════════
+   Swiper effect-cards: one card visible center, behind it the next cards
+   stacked slightly. Drag/swipe to cycle. Tap a card to navigate to its href.
+   Built on Swiper.js (loaded via CDN above script.js).
 */
-(function initWorks() {
-  const grid = document.querySelector('.works-grid');
-  const deckHint = document.querySelector('.deck-hint');
-  if (!grid) return;
+(function initWorksSwiper() {
+  const el = document.querySelector('.works-swiper');
+  if (!el || typeof Swiper === 'undefined') return;
 
-  const STATES = { DECK: 'is-deck', POPUP: 'is-popup', DETAIL: 'is-detail' };
+  const slides = el.querySelectorAll('.swiper-slide');
+  const totalEl = document.querySelector('.swiper-total');
+  const currentEl = document.querySelector('.swiper-current');
+  if (totalEl) totalEl.textContent = slides.length;
 
-  // Portal: track grid's original DOM home so we can teleport it to <body>
-  // when opening popup/detail (escapes the parent's `isolation: isolate`
-  // stacking context so position:fixed overlay sits above everything).
-  let originalParent = null;
-  let originalNextSibling = null;
+  // Track drag distance so a slight drag doesn't trigger navigation
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let didDrag = false;
 
-  function setState(state) {
-    grid.classList.remove(STATES.DECK, STATES.POPUP, STATES.DETAIL);
-    grid.classList.add(state);
-
-    if (state === STATES.POPUP || state === STATES.DETAIL) {
-      // Open overlay: move to body if not already there
-      if (!originalParent && grid.parentElement !== document.body) {
-        originalParent = grid.parentElement;
-        originalNextSibling = grid.nextElementSibling;
-        document.body.appendChild(grid);
-      }
-    } else {
-      // Close overlay: restore to original DOM position
-      if (originalParent) {
-        if (originalNextSibling && originalNextSibling.parentElement === originalParent) {
-          originalParent.insertBefore(grid, originalNextSibling);
-        } else {
-          originalParent.appendChild(grid);
+  const swiper = new Swiper(el, {
+    effect: 'cards',
+    grabCursor: true,
+    loop: true,
+    cardsEffect: {
+      perSlideOffset: 9,
+      perSlideRotate: 2,
+      rotate: true,
+      slideShadows: false,
+    },
+    keyboard: { enabled: true },
+    navigation: {
+      nextEl: '.swiper-button-next',
+      prevEl: '.swiper-button-prev',
+    },
+    on: {
+      slideChange: (s) => {
+        if (currentEl) currentEl.textContent = (s.realIndex + 1);
+      },
+      touchStart: (s, e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        dragStartX = pt.clientX;
+        dragStartY = pt.clientY;
+        didDrag = false;
+      },
+      touchMove: (s, e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        if (Math.abs(pt.clientX - dragStartX) > 6 || Math.abs(pt.clientY - dragStartY) > 6) {
+          didDrag = true;
         }
-        originalParent = null;
-        originalNextSibling = null;
+      },
+    },
+  });
+
+  // Tap card → navigate (only if user didn't drag)
+  slides.forEach(slide => {
+    slide.addEventListener('click', e => {
+      if (didDrag) {
+        e.preventDefault();
+        return;
       }
-    }
+      // Only allow click on the ACTIVE slide; clicking a side slide just advances
+      if (!slide.classList.contains('swiper-slide-active')) {
+        e.preventDefault();
+        const realIdx = parseInt(slide.getAttribute('data-swiper-slide-index'), 10);
+        if (!isNaN(realIdx)) swiper.slideToLoop(realIdx);
+      }
+    });
+  });
+})();
 
-    if (deckHint) deckHint.style.display = state === STATES.DECK ? '' : 'none';
-    document.body.style.overflow = state === STATES.DECK ? '' : 'hidden';
+/* ══════════════════════ SCROLL FX ══════════════════════════════
+   1. Edge fade (Skiper87 port): fixed top/bottom gradient overlays that
+      melt content into the page bg as you scroll. Injected here so every
+      page that loads this script gets it — no per-page HTML needed.
+   2. Scroll-progress ring (Skiper89 port): merged INTO the existing
+      back-to-top button so it shares that corner's footprint and never
+      obstructs content. Ring fills with scroll %; hover shows the number.
+*/
+(function initScrollFX() {
+  // ── Inject the two edge-fade overlays ──
+  const fadeTop = document.createElement('div');
+  fadeTop.className = 'scroll-fade scroll-fade-top';
+  fadeTop.setAttribute('aria-hidden', 'true');
+  const fadeBottom = document.createElement('div');
+  fadeBottom.className = 'scroll-fade scroll-fade-bottom';
+  fadeBottom.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fadeTop);
+  document.body.appendChild(fadeBottom);
 
-    if (state !== STATES.DETAIL) {
-      grid.querySelectorAll('.work-card.is-active').forEach(c => c.classList.remove('is-active'));
+  // ── Enhance back-to-top into a progress ring (if the button exists) ──
+  const bttEl = document.getElementById('backToTop');
+  const R = 21;
+  const C = 2 * Math.PI * R;
+  let bar = null;
+  let pct = null;
+
+  if (bttEl) {
+    bttEl.insertAdjacentHTML('afterbegin',
+      '<svg class="btt-progress" viewBox="0 0 48 48" aria-hidden="true">' +
+        '<circle class="btt-track" cx="24" cy="24" r="' + R + '"></circle>' +
+        '<circle class="btt-bar" cx="24" cy="24" r="' + R + '"></circle>' +
+      '</svg>');
+    const arrow = bttEl.querySelector('svg:not(.btt-progress)');
+    if (arrow) arrow.classList.add('btt-arrow');
+    pct = document.createElement('span');
+    pct.className = 'btt-percent';
+    pct.textContent = '0%';
+    bttEl.appendChild(pct);
+    bar = bttEl.querySelector('.btt-bar');
+    if (bar) {
+      bar.style.strokeDasharray = C.toFixed(2);
+      bar.style.strokeDashoffset = C.toFixed(2);
     }
   }
 
-  // Start in deck mode
-  setState(STATES.DECK);
+  // Element that marks where the bottom fade should switch off (so it never
+  // tints the dark CTA / footer). Falls back to a doc-bottom heuristic.
+  const tailMarker = document.querySelector('.cta-wrap') || document.querySelector('.footer');
 
-  // Back button (visible only in detail state) → return to popup grid
-  const detailBack = grid.querySelector('.detail-back');
-  detailBack?.addEventListener('click', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (grid.classList.contains(STATES.DETAIL)) {
-      setState(STATES.POPUP);
+  function updateScrollFX() {
+    const y = window.scrollY || window.pageYOffset || 0;
+    const winH = window.innerHeight;
+    const docH = document.documentElement.scrollHeight;
+    const max = Math.max(docH - winH, 1);
+    const p = Math.min(Math.max(y / max, 0), 1);
+
+    // Progress ring
+    if (bar) bar.style.strokeDashoffset = (C * (1 - p)).toFixed(2);
+    if (pct) pct.textContent = Math.round(p * 100) + '%';
+
+    // Top fade: on once past the hero top
+    fadeTop.classList.toggle('is-visible', y > 60);
+
+    // Bottom fade: on while scrolling, off near the tail (CTA/footer)
+    let bottomOn = y > 60;
+    if (tailMarker) {
+      if (tailMarker.getBoundingClientRect().top < winH) bottomOn = false;
+    } else if (y + winH > docH - 160) {
+      bottomOn = false;
     }
-  });
+    fadeBottom.classList.toggle('is-visible', bottomOn);
+  }
 
-  // Click handler delegated to grid
-  grid.addEventListener('click', e => {
-    const card = e.target.closest('.work-card');
-
-    // STATE 1: deck → click anywhere on grid (including a card) opens popup
-    if (grid.classList.contains(STATES.DECK)) {
-      e.preventDefault();
-      setState(STATES.POPUP);
-      return;
-    }
-
-    // STATE 2: popup
-    if (grid.classList.contains(STATES.POPUP)) {
-      if (card) {
-        // Clicked a mini card → expand to detail
-        e.preventDefault();
-        grid.querySelectorAll('.work-card').forEach(c => c.classList.remove('is-active'));
-        card.classList.add('is-active');
-        setState(STATES.DETAIL);
-      } else {
-        // Clicked backdrop (gap between cards) → back to deck
-        setState(STATES.DECK);
-      }
-      return;
-    }
-
-    // STATE 3: detail
-    if (grid.classList.contains(STATES.DETAIL)) {
-      if (!card) {
-        // Clicked backdrop → back to deck
-        setState(STATES.DECK);
-      }
-      // else: clicked the active card → let the <a> link navigate normally
-      return;
-    }
-  });
-
-  // Escape key closes popup/detail
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (grid.classList.contains(STATES.POPUP) || grid.classList.contains(STATES.DETAIL)) {
-      setState(STATES.DECK);
-    }
-  });
+  updateScrollFX();
+  window.addEventListener('scroll', updateScrollFX, { passive: true });
+  window.addEventListener('resize', updateScrollFX, { passive: true });
 })();
